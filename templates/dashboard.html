@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - My Finance{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+    <h2>Welcome, {{ current_user.username }}!</h2>
+    <p>Here is your financial summary for the current month</p>
+</div>
+
+<div class="stats">
+    <div class="stat-card income">
+        <h3>Income this month</h3>
+        <h2>{{ "%.2f"|format(total_income) }} ₽</h2>
+    </div>
+    <div class="stat-card expense">
+        <h3>Expenses this month</h3>
+        <h2>{{ "%.2f"|format(total_expense) }} ₽</h2>
+    </div>
+    <div class="stat-card balance">
+        <h3>Balance</h3>
+        <h2>{{ "%.2f"|format(balance) }} ₽</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <div class="card-header">Expenses by Category</div>
+        <div class="card-body">
+            <canvas id="expenseChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Goals Progress</div>
+        <div class="card-body">
+            {% for goal in goals %}
+            {% set goal_percent = (goal[4] / goal[3] * 100) if goal[3] > 0 else 0 %}
+            {% set goal_width = goal_percent if goal_percent <= 100 else 100 %}
+            <div class="goal-progress">
+                <div class="goal-header">
+                    <strong>{{ goal[2] }}</strong>
+                    <span>{{ "%.0f"|format(goal_percent) }}%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ goal_width }}%; background: {{ goal[6] }};"></div>
+                </div>
+                <div class="goal-amounts">
+                    <span>{{ "%.2f"|format(goal[4]) }} ₽</span>
+                    <span>of {{ "%.2f"|format(goal[3]) }} ₽</span>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted">No active goals</p>
+            {% endfor %}
+            <a href="{{ url_for('goals.goals') }}" class="btn">Add Goal</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <div class="card-header">Recent Transactions</div>
+        <div class="card-body">
+            {% for t in recent_transactions %}
+            <div class="transaction-item">
+                <div>
+                    <strong>{{ t[4] }}</strong><br>
+                    <small class="text-muted">{{ t[6] }}</small>
+                </div>
+                <span class="badge {{ 'badge-success' if t[2] == 'income' else 'badge-danger' }}">
+                    {{ "%.2f"|format(t[3]) }} ₽
+                </span>
+            </div>
+            {% else %}
+            <p class="text-muted">No transactions</p>
+            {% endfor %}
+            <a href="{{ url_for('transactions.transactions') }}" class="btn">Add Transaction</a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Upcoming Payments</div>
+        <div class="card-body">
+            {% for r in upcoming_reminders %}
+            <div class="reminder-item">
+                <div>
+                    <strong>{{ r[2] }}</strong><br>
+                    <small class="text-muted">{{ r[5] }}</small>
+                </div>
+                {% if r[4] %}
+                <span class="text-danger">{{ "%.2f"|format(r[4]) }} ₽</span>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted">No upcoming payments</p>
+            {% endfor %}
+            <a href="{{ url_for('reminders.reminders') }}" class="btn">Add Reminder</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('expenseChart').getContext('2d');
+    const expenseData = {
+        labels: [{% for cat in expense_by_category %}'{{ cat[0] }}',{% endfor %}],
+        datasets: [{
+            data: [{% for cat in expense_by_category %}{{ cat[1] }},{% endfor %}],
+            backgroundColor: ['#e74c3c', '#f39c12', '#3498db', '#2ecc71', '#9b59b6', '#1abc9c'],
+            borderWidth: 0
+        }]
+    };
+    new Chart(ctx, {
+        type: 'pie',
+        data: expenseData,
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

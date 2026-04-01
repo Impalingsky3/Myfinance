@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Categories - My Finance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="card">
+        <div class="card-header">Add Category</div>
+        <div class="card-body">
+            <form method="POST">
+                <input type="text" name="name" placeholder="Category name" required>
+                <select name="type" required>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+                <input type="text" name="icon" placeholder="Icon" value="default">
+                <input type="color" name="color" value="#3498db">
+                <button type="submit">Add Category</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">My Categories</div>
+        <div class="card-body">
+            <div class="income-section">
+                <div class="section-title income-title">Income</div>
+                <div class="category-grid">
+                    {% for cat in categories if cat[3] == 'income' %}
+                    <div class="category-item">
+                        <div class="category-info">
+                            <span class="category-icon">{{ cat[4] or 'income' }}</span>
+                            <div>
+                                <div class="category-name">{{ cat[2] }}</div>
+                            </div>
+                        </div>
+                        <a href="/categories/delete/{{ cat[0] }}" class="delete-btn" onclick="return confirm('Delete category?')">Delete</a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No income categories</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="expense-section">
+                <div class="section-title expense-title">Expenses</div>
+                <div class="category-grid">
+                    {% for cat in categories if cat[3] == 'expense' %}
+                    <div class="category-item">
+                        <div class="category-info">
+                            <span class="category-icon">{{ cat[4] or 'expense' }}</span>
+                            <div>
+                                <div class="category-name">{{ cat[2] }}</div>
+                            </div>
+                        </div>
+                        <a href="/categories/delete/{{ cat[0] }}" class="delete-btn" onclick="return confirm('Delete category?')">Delete</a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No expense categories</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

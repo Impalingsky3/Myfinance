@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - My Finance{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">Income and Expense Trends</div>
+    <div class="card-body">
+        <canvas id="trendChart"></canvas>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <div class="card-header">Expenses by Category</div>
+        <div class="card-body">
+            <canvas id="expensePieChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Income by Category</div>
+        <div class="card-body">
+            <canvas id="incomePieChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <div class="card-header">Top 10 Largest Expenses</div>
+        <div class="card-body">
+            <div class="expense-list">
+                {% for expense in top_expenses %}
+                <div class="expense-item">
+                    <div>
+                        <strong>{{ expense[0] }}</strong><br>
+                        <small>{{ expense[2] }}</small>
+                    </div>
+                    <div class="text-danger">{{ "%.2f"|format(expense[1]) }} ₽</div>
+                </div>
+                {% else %}
+                <p class="text-center">No expense data</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Statistics</div>
+        <div class="card-body">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <h3>Total Income</h3>
+                    <div class="value text-success">{{ "%.2f"|format(incomes|sum) }} ₽</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Total Expenses</h3>
+                    <div class="value text-danger">{{ "%.2f"|format(expenses|sum) }} ₽</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Average Income</h3>
+                    <div class="value">{{ "%.2f"|format((incomes|sum) / (incomes|length) if incomes|length > 0 else 0) }} ₽</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Average Expense</h3>
+                    <div class="value">{{ "%.2f"|format((expenses|sum) / (expenses|length) if expenses|length > 0 else 0) }} ₽</div>
+                </div>
+            </div>
+            <div class="alert alert-info">
+                Tip: Try to keep expenses below 70-80% of income for financial stability.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctxTrend = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+            labels: {{ months|tojson }},
+            datasets: [
+                {
+                    label: 'Income',
+                    data: {{ incomes|tojson }},
+                    borderColor: '#2ecc71',
+                    backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'Expenses',
+                    data: {{ expenses|tojson }},
+                    borderColor: '#e74c3c',
+                    backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+    
+    const expenseLabels = [{% for cat in expense_by_category %}'{{ cat[0] }}',{% endfor %}];
+    const expenseData = [{% for cat in expense_by_category %}{{ cat[1] }},{% endfor %}];
+    
+    if (expenseLabels.length > 0) {
+        const ctxExpense = document.getElementById('expensePieChart').getContext('2d');
+        new Chart(ctxExpense, {
+            type: 'pie',
+            data: {
+                labels: expenseLabels,
+                datasets: [{
+                    data: expenseData,
+                    backgroundColor: ['#e74c3c', '#f39c12', '#3498db', '#2ecc71', '#9b59b6', '#1abc9c', '#e84393', '#16a085']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+    
+    const incomeLabels = [{% for cat in income_by_category %}'{{ cat[0] }}',{% endfor %}];
+    const incomeData = [{% for cat in income_by_category %}{{ cat[1] }},{% endfor %}];
+    
+    if (incomeLabels.length > 0) {
+        const ctxIncome = document.getElementById('incomePieChart').getContext('2d');
+        new Chart(ctxIncome, {
+            type: 'pie',
+            data: {
+                labels: incomeLabels,
+                datasets: [{
+                    data: incomeData,
+                    backgroundColor: ['#2ecc71', '#3498db', '#f1c40f', '#9b59b6', '#1abc9c']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

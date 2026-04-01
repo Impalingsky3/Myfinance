@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Goals - My Finance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="card">
+        <div class="card-header">New Financial Goal</div>
+        <div class="card-body">
+            <form method="POST">
+                <input type="text" name="name" placeholder="Goal name" required>
+                <input type="number" step="0.01" name="target_amount" placeholder="Target amount" required>
+                <input type="number" step="0.01" name="current_amount" placeholder="Current amount (optional)" value="0">
+                <input type="date" name="deadline" placeholder="Deadline (optional)">
+                <input type="color" name="color" value="#3498db">
+                <button type="submit">Create Goal</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">My Financial Goals</div>
+        <div class="card-body">
+            {% for goal in goals %}
+            {% set percent = (goal[4] / goal[3] * 100) if goal[3] > 0 else 0 %}
+            {% set progress_width = percent if percent <= 100 else 100 %}
+            <div class="goal-card" style="border-left: 4px solid {{ goal[6] }};">
+                <div class="goal-header">
+                    <span class="goal-name">{{ goal[2] }}</span>
+                    <a href="/goals/delete/{{ goal[0] }}" class="delete-btn" onclick="return confirm('Delete goal?')">Delete</a>
+                </div>
+                <div class="goal-amounts">
+                    <span>Saved: <strong>{{ "%.2f"|format(goal[4]) }} ₽</strong></span>
+                    <span>Target: <strong>{{ "%.2f"|format(goal[3]) }} ₽</strong></span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ progress_width }}%; background: {{ goal[6] }};"></div>
+                </div>
+                <div class="goal-amounts">
+                    <span>Progress: <strong>{{ "%.1f"|format(percent) }}%</strong></span>
+                    <span>Remaining: <strong>{{ "%.2f"|format(goal[3] - goal[4]) }} ₽</strong></span>
+                </div>
+                {% if goal[5] %}
+                <div class="goal-deadline">Deadline: {{ goal[5] }}</div>
+                {% endif %}
+                
+                {% if goal[4] < goal[3] %}
+                <form method="POST" action="/goals/add_funds/{{ goal[0] }}" class="add-funds-form">
+                    <input type="number" step="0.01" name="amount" placeholder="Amount to add" required>
+                    <button type="submit">Add Funds</button>
+                </form>
+                {% else %}
+                <div class="achieved">Goal achieved! Congratulations!</div>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="text-center text-muted">You don't have any financial goals yet. Create your first goal!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

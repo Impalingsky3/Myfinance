@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - My Finance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="card">
+        <div class="card-header">Add Transaction</div>
+        <div class="card-body">
+            <form method="POST">
+                <select name="type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+                <input type="number" step="0.01" name="amount" placeholder="Amount" required>
+                <input type="text" name="category" placeholder="Category" required>
+                <input type="text" name="description" placeholder="Description">
+                <input type="date" name="date" value="{{ date.today().isoformat() }}" required>
+                <button type="submit">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Transaction History</div>
+        <div class="card-body">
+            <div class="filter-bar">
+                <span>Filters:</span>
+                <a href="/transactions?type=all&category=all&month=all" class="btn-filter">Reset</a>
+                <select id="typeFilter" onchange="applyFilters()">
+                    <option value="all" {{ 'selected' if filter_type == 'all' else '' }}>All types</option>
+                    <option value="income" {{ 'selected' if filter_type == 'income' else '' }}>Income</option>
+                    <option value="expense" {{ 'selected' if filter_type == 'expense' else '' }}>Expenses</option>
+                </select>
+                <select id="categoryFilter" onchange="applyFilters()">
+                    <option value="all">All categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat[0] }}" {{ 'selected' if filter_category == cat[0] else '' }}>{{ cat[0] }}</option>
+                    {% endfor %}
+                </select>
+                <select id="monthFilter" onchange="applyFilters()">
+                    <option value="all">All months</option>
+                    {% for month in months %}
+                    <option value="{{ month[0] }}" {{ 'selected' if filter_month == month[0] else '' }}>{{ month[0] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t[6] }}</td>
+                            <td><span class="badge {{ 'badge-success' if t[2] == 'income' else 'badge-danger' }}">{{ 'Income' if t[2] == 'income' else 'Expense' }}</span></td>
+                            <td>{{ t[4] }}</td>
+                            <td>{{ t[5] }}</td>
+                            <td class="{{ 'text-success' if t[2] == 'income' else 'text-danger' }}">{{ "%.2f"|format(t[3]) }} ₽</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center">No transactions</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function applyFilters() {
+        const type = document.getElementById('typeFilter').value;
+        const category = document.getElementById('categoryFilter').value;
+        const month = document.getElementById('monthFilter').value;
+        window.location.href = `/transactions?type=${type}&category=${category}&month=${month}`;
+    }
+</script>
+{% endblock %}

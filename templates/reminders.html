@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Reminders - My Finance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="card">
+        <div class="card-header">Add Reminder</div>
+        <div class="card-body">
+            <form method="POST">
+                <input type="text" name="title" placeholder="Title" required>
+                <textarea name="description" placeholder="Description" rows="2"></textarea>
+                <input type="number" step="0.01" name="amount" placeholder="Amount (optional)">
+                <input type="date" name="due_date" required>
+                <select name="recurring">
+                    <option value="none">No recurrence</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+                <button type="submit">Add Reminder</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">My Reminders</div>
+        <div class="card-body">
+            <div class="filter-bar">
+                <a href="/reminders?status=active" class="{{ 'active' if status == 'active' else '' }}">Active</a>
+                <a href="/reminders?status=paid" class="{{ 'active' if status == 'paid' else '' }}">Paid</a>
+                <a href="/reminders?status=all" class="{{ 'active' if status == 'all' else '' }}">All</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Title</th><th>Description</th><th>Amount</th><th>Date</th><th>Recurring</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reminders %}
+                        {% set is_overdue = not r[6] and r[5] < date.today().isoformat() %}
+                        <tr class="{{ 'overdue' if is_overdue else '' }}">
+                            <td><strong>{{ r[2] }}</strong></td>
+                            <td>{{ r[3] or '-' }}</td>
+                            <td class="{{ 'text-danger' if r[4] else '' }}">{{ "%.2f"|format(r[4]) if r[4] else '-' }} ₽</td>
+                            <td class="{{ 'text-danger' if is_overdue else '' }}">{{ r[5] }}</td>
+                            <td>{{ 'Monthly' if r[7] == 'monthly' else 'Weekly' if r[7] == 'weekly' else '-' }}</td>
+                            <td><span class="badge {{ 'badge-success' if r[6] else 'badge-warning' }}">{{ 'Paid' if r[6] else 'Pending' }}</span></td>
+                            <td>
+                                {% if not r[6] %}
+                                <a href="/reminders/mark_paid/{{ r[0] }}" class="btn-success">Mark Paid</a>
+                                {% endif %}
+                                <a href="/reminders/delete/{{ r[0] }}" class="btn-danger" onclick="return confirm('Delete reminder?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center">No reminders</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
